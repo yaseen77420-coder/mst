@@ -43,25 +43,29 @@ def main(input_dir="/input", output_dir="/output"):
 
         parent = list(range(n))
         size = [1] * n
+        # Short locals for the hot loop: binding the lists once avoids
+        # re-resolving the names on every find/union step.
+        par = parent
+        sz = size
         total = 0
         taken = 0
         need = n - 1
         for w, u, v in edges:
             # Find root of u, with path halving.
-            while parent[u] != u:
-                parent[u] = parent[parent[u]]
-                u = parent[u]
+            while par[u] != u:
+                par[u] = par[par[u]]
+                u = par[u]
             ru = u
             # Find root of v, with path halving.
-            while parent[v] != v:
-                parent[v] = parent[parent[v]]
-                v = parent[v]
+            while par[v] != v:
+                par[v] = par[par[v]]
+                v = par[v]
             if ru != v:
                 # Union by size: attach the smaller tree under the larger.
-                if size[ru] < size[v]:
+                if sz[ru] < sz[v]:
                     ru, v = v, ru
-                parent[v] = ru
-                size[ru] += size[v]
+                par[v] = ru
+                sz[ru] += sz[v]
                 total += w
                 taken += 1
                 if taken == need:
